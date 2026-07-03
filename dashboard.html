@@ -3089,14 +3089,24 @@ body { background: var(--bg); display: flex; justify-content: center; overflow: 
       updateStats();
 
       if(devices.length===0){
-        grid.innerHTML=`
-          <div class="state-block" style="padding:16px 20px 32px;gap:0;">
-            <div style="user-select:none;line-height:0;" oncontextmenu="return false;">
-              <img src="assets/dashboard_alert.png" alt="" draggable="false" style="width:240px;height:240px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;margin-bottom:-55px;">
-            </div>
-            <div class="state-title" style="margin-top:6px;">No Devices Found</div>
-            <div class="state-sub" style="margin-top:4px;">Tap the + button to add your first smart device</div>
-          </div>`;
+        const isConnected=mqttClient&&mqttClient.connected;
+        if(!isConnected){
+          grid.innerHTML=`
+            <div class="state-block" style="padding:32px 20px;">
+              <div class="spinner"></div>
+              <div class="state-title" style="margin-top:18px;">Connecting…</div>
+              <div class="state-sub">Reaching your smart home</div>
+            </div>`;
+        } else {
+          grid.innerHTML=`
+            <div class="state-block" style="padding:16px 20px 32px;gap:0;">
+              <div style="user-select:none;line-height:0;" oncontextmenu="return false;">
+                <img src="assets/dashboard_alert.png" alt="" draggable="false" style="width:240px;height:240px;object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none;margin-bottom:-55px;">
+              </div>
+              <div class="state-title" style="margin-top:6px;">No Devices Found</div>
+              <div class="state-sub" style="margin-top:4px;">Tap the + button to add your first smart device</div>
+            </div>`;
+        }
         return;
       }
 
@@ -3400,11 +3410,14 @@ body { background: var(--bg); display: flex; justify-content: center; overflow: 
 
       mqttClient.on('connect',()=>{
         _mqttConnecting=false;
+        stopNetworkPoller(); // internet is clearly working — stop polling
         mqttLog('conn','Connected to broker');
         document.getElementById('mqttDot').classList.add('connected');
         document.getElementById('profileMqttDot').classList.add('connected');
         const s=document.getElementById('mqttStatusText');
         if(s) s.textContent='Connected';
+        // If the grid is still showing the Connecting spinner, update it now.
+        if(devices.length===0) renderDevices();
         const t=`smartplug/${currentUser.hashed_email}/${currentUser.hashed_password}/fetch`;
         mqttLog('sub','Subscribing:',t);
         mqttClient.subscribe(t,err=>{
@@ -3449,23 +3462,18 @@ body { background: var(--bg); display: flex; justify-content: center; overflow: 
         // mqtt.js handles reconnection automatically via reconnectPeriod.
       };
       // 'error' can stop mqtt.js's internal reconnect loop (e.g. TLS/WebSocket hard fail).
-      // We handle it separately: schedule a clean reconnect after a short delay.
+      // Start the network poller so we reload the page as soon as internet is back.
       mqttClient.on('error',(e)=>{
         onErr(e);
-        mqttLog('err','Hard error — will schedule clean reconnect in 5s if still offline');
-        setTimeout(()=>{
-          if(mqttClient && mqttClient.connected) return; // recovered on its own
-          if(!navigator.onLine) return; // still no internet — watchdog will catch it
-          mqttLog('conn','Post-error reconnect attempt');
-          disconnectMQTT();
-          connectMQTT();
-        },5000);
+        mqttLog('err','Hard MQTT error — starting network poller to detect internet restoration');
+        startNetworkPoller();
       });
       mqttClient.on('close',onErr);
 
     } catch(e){
       _mqttConnecting=false;
       mqttLog('err','connectMQTT() threw:',e);
+      startNetworkPoller();
       renderDevices();
     }
   }
@@ -3714,14 +3722,18 @@ body { background: var(--bg); display: flex; justify-content: center; overflow: 
 
     // Always reconnect fresh — cleanly tears down any stale client first.
     disconnectMQTT();
+    stopNetworkPoller();
     // Reset state that depends on a live MQTT session.
     devices=[];
     deviceOnlineStatus={};
     devicePowerStatus={};
     Object.keys(deviceTimeouts).forEach(k=>{ clearTimeout(deviceTimeouts[k]); delete deviceTimeouts[k]; });
     Object.keys(devicePowerToggleTimeouts).forEach(k=>{ clearTimeout(devicePowerToggleTimeouts[k]); delete devicePowerToggleTimeouts[k]; });
-    renderDevices(); // show empty/loading state while connecting
+    renderDevices(); // show connecting state while MQTT is establishing
     connectMQTT();
+    // If there's no internet right now, start polling immediately.
+    // The poller will reload the page the moment real internet is confirmed.
+    if(!navigator.onLine) startNetworkPoller();
 
     currentSortBy=localStorage.getItem('sortBy')||'rank';
     updateSortLabel();
@@ -3731,45 +3743,63 @@ body { background: var(--bg); display: flex; justify-content: center; overflow: 
     document.getElementById('rememberMeToggle').checked=localStorage.getItem('rememberMe')==='true';
   }
 
+  // ── Network restoration after provisioning ──
+  // After provisioning, the device's WiFi hotspot disconnects and the phone
+  // reconnects to the home network. The MQTT WSS connection will have failed
+  // with no internet. mqtt.js's internal reconnect loop may have stopped after
+  // a hard TLS/WebSocket error.
+  //
+  // Strategy: poll every 3s when MQTT is not connected.
+  // Use a lightweight fetch to a reliable endpoint to confirm REAL internet
+  // (not just navigator.onLine which fires when WiFi associates, before routing works).
+  // Once confirmed, reload the page — cleanest way to reset all state.
+
+  let _netPollTimer=null;
+  let _netPollActive=false;
+
+  function startNetworkPoller(){
+    if(_netPollActive) return;
+    _netPollActive=true;
+    mqttLog('conn','Network poller started');
+    _netPollTimer=setInterval(async ()=>{
+      // Skip if MQTT recovered on its own.
+      if(mqttClient && mqttClient.connected){
+        stopNetworkPoller();
+        return;
+      }
+      // Test real internet with a tiny HEAD request (no CORS issue on opaque response).
+      try{
+        await fetch('https://www.google.com/generate_204',{method:'HEAD',mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(3000)});
+        // If we reach here, internet is available.
+        mqttLog('conn','Real internet confirmed — reloading page');
+        stopNetworkPoller();
+        window.location.reload();
+      } catch(e){
+        // Still no real internet — keep polling.
+        mqttLog('conn','Network poll: no internet yet');
+      }
+    },3000);
+  }
+
+  function stopNetworkPoller(){
+    _netPollActive=false;
+    if(_netPollTimer){ clearInterval(_netPollTimer); _netPollTimer=null; }
+  }
+
+  // Start polling immediately if there's no internet on load.
+  // Also start if MQTT errors out and can't recover.
   window.addEventListener('load',()=>{ init(); });
 
-  // pageshow fires after bfcache restore (e.persisted=true) AND after normal loads.
-  // After a normal load, 'load' already ran init(). After bfcache restore, 'load'
-  // does NOT fire — only 'pageshow' does. So we only re-init on persisted restores.
   window.addEventListener('pageshow',e=>{
     if(e.persisted){
       mqttLog('conn','pageshow (bfcache restore) — reinitialising');
+      stopNetworkPoller();
       init();
     }
   });
 
-  // Cleanly end the MQTT connection when leaving the page so the broker slot
-  // is freed immediately, avoiding duplicate-client kicks on return.
-  window.addEventListener('pagehide',()=>{ disconnectMQTT(); });
-  window.addEventListener('beforeunload',()=>{ disconnectMQTT(); });
-
-  // ── Network restoration detection ──
-  // When the user returns from provisioning, the phone switches from the device's
-  // WiFi hotspot (no internet) back to the home network. The 'online' event fires
-  // the moment the OS reports internet connectivity is restored.
-  // We can't rely on mqtt.js's internal reconnect loop here because:
-  //   1. A WebSocket error (TLS/protocol) stops mqtt.js's reconnect loop entirely.
-  //   2. The previous connect attempt happened with no internet, leaving the
-  //      internal client in a broken state that reconnectPeriod can't recover from.
-  // Solution: on 'online', always do a full clean reconnect.
-  window.addEventListener('online',()=>{
-    mqttLog('conn','Network came online — forcing clean MQTT reconnect');
-    disconnectMQTT();
-    _mqttConnecting=false;
-    // Small delay so the OS has actually established routing before we try WSS.
-    setTimeout(()=>{ connectMQTT(); },1200);
-  });
-
-  window.addEventListener('offline',()=>{
-    mqttLog('err','Network went offline');
-    // Don't disconnect MQTT here — let the broker close event handle UI.
-    // Disconnecting eagerly would prevent mqtt.js from detecting reconnect.
-  });
+  window.addEventListener('pagehide',()=>{ disconnectMQTT(); stopNetworkPoller(); });
+  window.addEventListener('beforeunload',()=>{ disconnectMQTT(); stopNetworkPoller(); });
 
   setInterval(()=>{ if(!inRoomsView && !currentRoomId) updateHero(); }, 60000);
 </script>
