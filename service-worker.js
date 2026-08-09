@@ -24,7 +24,7 @@
  *    alone and passed straight through to the network.
  */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const CACHE_NAME = `aadaconnect-shell-${CACHE_VERSION}`;
 
 const APP_SHELL = [
@@ -124,34 +124,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Page navigations: network-first, falling back to the cached shell page.
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
+  // Network-first for everything same-origin: always try the live network
+  // response first, cache a copy of it for offline use, and only fall back
+  // to whatever's cached if the network fetch actually fails. Navigations
+  // additionally fall back to the cached index.html if nothing else is
+  // cached for that exact URL, so a signed-in user reloading with no
+  // connection still lands on a page instead of the browser's offline
+  // error screen.
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          return res;
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          if (req.mode === 'navigate') return caches.match('index.html');
+          return undefined;
         })
-        .catch(() => caches.match(req).then((res) => res || caches.match('index.html')))
-    );
-    return;
-  }
-
-  // Everything else (CSS/JS/images, including assets/ images added later):
-  // stale-while-revalidate.
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+      )
   );
 });
