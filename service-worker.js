@@ -24,7 +24,7 @@
  *    alone and passed straight through to the network.
  */
 
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v4.0.5';
 const CACHE_NAME = `aadaconnect-shell-${CACHE_VERSION}`;
 
 const APP_SHELL = [
