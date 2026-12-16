@@ -148,9 +148,11 @@ export const dashboardTemplate = `
     </section>
 
     <div class="room-scroll" data-ref="chips">
+      <div class="chip-list">
       <div class="room-chip active" data-action="filter" data-filter="all">All <span class="chip-count" data-ref="chipTotal">0</span></div>
       <div class="room-chip" data-action="filter" data-filter="online"><span style="width:6px;height:6px;border-radius:50%;background:var(--online);display:inline-block;"></span> Online <span class="chip-count" data-ref="chipOnline">0</span></div>
       <div class="room-chip" data-action="filter" data-filter="offline">Offline <span class="chip-count" data-ref="chipOffline">0</span></div>
+      </div>
       <button type="button" class="sort-fab" data-action="sort-open" aria-label="Sort devices" title="Sort devices"><i class="fa-solid fa-arrow-up-wide-short"></i></button>
     </div>
 
@@ -226,9 +228,16 @@ ${sheet('settings', 'Settings', 'sheet-close', 'fa-chevron-left', `
   <div id="qcTooltip">💡 Enable to show a power toggle on each device card</div>
 
   <div class="sheet-cat">Appearance</div>
-  <div class="sheet-item" data-action="theme-toggle">
-    <div class="item-icon"><i class="fa-solid fa-circle-half-stroke"></i></div>
-    <div class="item-body"><div class="item-title" data-ref="themeLabel">Light Mode</div><div class="item-sub">Switch between dark and light</div></div>
+  <div class="theme-block">
+    <div class="theme-head">
+      <div class="item-icon"><i class="fa-solid fa-circle-half-stroke"></i></div>
+      <div class="item-body"><div class="item-title">Theme</div><div class="item-sub">Light, Mid or true Dark</div></div>
+    </div>
+    <div class="theme-tiles" role="radiogroup" aria-label="Theme">
+      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="light" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Light</span></button>
+      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="mid" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Mid</span></button>
+      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="dark" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Dark</span></button>
+    </div>
   </div>
   <div class="sheet-item no-pointer">
     <div class="item-icon"><i class="fa-solid fa-droplet"></i></div>

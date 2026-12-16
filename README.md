@@ -36,6 +36,11 @@ transform + opacity only. It should read as a product, not a demo.
   drawn as the scroller's own `background-attachment: local` background (`css/views/dashboard/aurora.css`, no stacking context, so popovers still sit above the scrim), so it scrolls away with the content and needs no
   `backdrop-filter` — cards are translucent white instead. The OS status bar (`theme-color`) follows the gradient colour under it while scrolling
   (`js/core/aurora.js` mirrors the CSS stops; keep them in sync), and the bottom nav + its fade adopt the backdrop's pale bottom colour.
+* **Themes (Settings → Theme): Light · Mid · Dark.** `data-theme` stays `light|dark` (so every existing dark rule keeps working); a second
+  attribute `data-tone` = `light|mid|deep` picks the backdrop. *Mid* is the original dark look (pale-bottomed aurora), *Dark* (`deep`) fades the
+  pale area to true black with eased stops and dark-glass cards. The aurora is shared by Home, Rooms and Add-device (never inside a room);
+  palettes live in `aurora.css` and, for the status bar, `js/core/aurora.js` — keep both in sync. Scrolling cards/chips/tiles carry no outer
+  shadow (overflow clips shadows into visible boxes).
 * **Weather (Settings → Additional Services → Weather):** pick a free, key-less provider (Open-Meteo · wttr.in · MET Norway; adapters in
   `js/core/weather-providers.js` all return one normalised shape), then add any number of locations (city search, coordinates or "use my location",
   each with an optional label). State/cache/refresh live in `js/core/weather-service.js`; UI in `js/views/dashboard/weather-ui.js` + `weather.css`.

@@ -27,6 +27,7 @@ export const KEYS = Object.freeze({
   displayName: 'displayName',
   rooms: 'aada_rooms',
   roomsSeeded: 'aada_rooms_seeded',
+  themeTone: 'themeTone',
   deviceRooms: 'aada_device_rooms',
   deviceNames: 'aada_device_names',
   layout: 'deviceLayout',

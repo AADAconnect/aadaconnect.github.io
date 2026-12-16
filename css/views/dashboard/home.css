@@ -53,6 +53,7 @@
   scroll-snap-type: x proximity; scroll-padding: 0 24px; overscroll-behavior-x: contain;
 }
 .v-dashboard .strip-scroll::-webkit-scrollbar { display: none; }
+.v-dashboard .strip-scroll .room-tile { box-shadow: none; }   /* a scroller clips shadows into a box */
 .v-dashboard .room-tile {
   scroll-snap-align: start; flex: 0 0 132px; height: 104px; padding: 14px; border-radius: 20px; text-align: left;
   display: flex; flex-direction: column; justify-content: space-between;

@@ -30,10 +30,10 @@
 .v-dashboard .ov-track {
   position: relative; display: flex; gap: 12px;
   overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory; scroll-padding-inline: 6px;
-  /* room for the cards' shadows, which an overflow container would otherwise clip */
-  padding: 4px 6px 30px; margin: -4px -6px -30px;
+  scroll-snap-type: x mandatory;
 }
+/* Cards inside a scroller carry no outer shadow: overflow would clip it into a visible rectangle behind the card. */
+.v-dashboard .ov-track :is(.overview, .wx-card) { box-shadow: none; }
 .v-dashboard .ov-track::-webkit-scrollbar { display: none; }
 .v-dashboard .ov-page { flex: 0 0 100%; min-width: 0; display: flex; scroll-snap-align: start; scroll-snap-stop: always; }
 .v-dashboard .ov-page > .overview,
@@ -56,7 +56,7 @@
 .v-dashboard .wx-card {
   position: relative; isolation: isolate; overflow: hidden; min-height: 236px; border-radius: 24px;
   color: #fff; background: var(--sky); text-shadow: 0 1px 10px rgba(0, 0, 0, .16);
-  box-shadow: 0 10px 28px rgba(20, 28, 64, .18), inset 0 0 0 1px rgba(255, 255, 255, .16);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
 }
 .v-dashboard .wx-card::after {                       /* soft gloss at the top, depth at the bottom: keeps white text legible on every sky */
   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
@@ -87,14 +87,15 @@
 .v-dashboard .wx-feels { margin-top: 2px; min-height: 17px; font-size: 13px; font-weight: 500; opacity: .86; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .v-dashboard .wx-card.is-loading .wx-temp { opacity: .55; animation: wxBlink 1.2s ease-in-out infinite; }
 
-.v-dashboard .wx-stats { display: flex; gap: 6px; }
+.v-dashboard .wx-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .v-dashboard .wx-stat {
-  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; padding: 7px 9px; border-radius: 14px;
+  min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 11px; border-radius: 14px;
   background: rgba(8, 16, 40, .26); border: 1px solid rgba(255, 255, 255, .14); text-shadow: none;
 }
-.v-dashboard .wx-stat span { display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; opacity: .82; white-space: nowrap; }
-.v-dashboard .wx-stat span i { font-size: 10px; }
-.v-dashboard .wx-stat b { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-dashboard .wx-stat span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.v-dashboard .wx-stat span i { flex-shrink: 0; width: 12px; text-align: center; font-size: 10.5px; }
+.v-dashboard .wx-stat b { flex-shrink: 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+@media (max-width: 380px) { .v-dashboard .wx-stat span i { display: none; } }
 
 /* ═══════════════ Scenes ═══════════════ */
 .v-dashboard .wx-card:not(.is-live) .wx-fx,
@@ -259,7 +260,7 @@
 .v-dashboard .wx-seg button { flex: 1; padding: 9px 0; border: 0; border-radius: 10px; background: transparent; cursor: pointer;
   font-size: .82rem; font-weight: 600; line-height: 1; font-family: inherit; color: var(--text-secondary); transition: background-color .2s, color .2s; }
 .v-dashboard .wx-seg button.on { background: var(--surface-sheet, var(--surface)); color: var(--text-primary); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
-.v-dashboard .wx-go { width: 44px; flex-shrink: 0; border: 0; border-radius: var(--radius-md); cursor: pointer; background: var(--active-blue); color: #fff; font-size: .9rem; }
+.v-dashboard .wx-go { width: 44px; height: 44px; flex: 0 0 44px; align-self: center; display: grid; place-items: center; border: 0; border-radius: 50%; cursor: pointer; background: var(--active-blue); color: #fff; font-size: .9rem; }
 .v-dashboard .wx-go:active { transform: scale(.94); }
 .v-dashboard .wx-results { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .v-dashboard [hidden] { display: none !important; }

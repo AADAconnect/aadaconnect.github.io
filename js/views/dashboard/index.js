@@ -4,7 +4,7 @@ import { bindActions, bindLongPress, escapeHtml, qsa } from '../../core/dom.js';
 import { navigate, back, popTo, resetToRoot, openLayer, closeLayer } from '../../core/navigation.js';
 import { local, KEYS } from '../../core/storage.js';
 import { getUser, logout, setRememberMe, isRememberMeOn } from '../../core/auth.js';
-import { getTheme, toggleTheme, onThemeChange, setThemeColorOverride } from '../../core/theme.js';
+import { getTheme, getTone, getThemeMode, setThemeMode, onThemeChange, setThemeColorOverride } from '../../core/theme.js';
 import { auroraColorAt } from '../../core/aurora.js';
 import { createWeatherUI } from './weather-ui.js';
 import { createHapticDial } from './haptic-dial.js';
@@ -304,19 +304,20 @@ export function createDashboardView() {
      The gradient (css/views/dashboard/aurora.css) lives inside the scroller, so it scrolls away with the content.
      The status bar is tinted with the gradient colour that is currently under it, so bar and backdrop read as one surface. */
   let auFrame = 0, auH = 0;
-  const auroraOn = () => st.section === 'home' && !isDesktop();
+  const auroraOn = () => (st.section === 'home' || st.section === 'rooms') && !isDesktop();   // never inside a room (it has its own hero)
   function paintStatusBar() {
     auFrame = 0;
     if (!st.active || !auroraOn()) { setThemeColorOverride(null); return; }
     const scr = ref('screen');
     if (!auH) auH = parseFloat((getComputedStyle(scr).backgroundSize.split(' ')[1]) || '') || 640;   // hero height (px) from the resolved background-size
-    setThemeColorOverride(auroraColorAt(getTheme(), scr.scrollTop / auH));
+    setThemeColorOverride(auroraColorAt(getTone(), scr.scrollTop / auH));
   }
   const queueStatusBar = () => { if (!auFrame) auFrame = requestAnimationFrame(paintStatusBar); };
   function syncAurora() {
     const on = auroraOn();
     el.classList.toggle('au-home', on);          // bottom nav + its fade adopt the backdrop's bottom colour
     ref('screen').classList.toggle('au', on);    // draws the gradient + glass card tokens
+    ref('screen').classList.toggle('au-compact', on && st.section === 'rooms');   // shorter hero on the Rooms list
     auH = 0;                                     // re-measure (safe-area / orientation can change the height)
     queueStatusBar();
   }
@@ -450,12 +451,16 @@ export function createDashboardView() {
   updater.on('state', paintUpdate);
 
   /* ═══════════════ settings ═══════════════ */
+  function syncThemeTiles() {
+    const mode = getThemeMode();
+    qsa(el, '.theme-tile').forEach((t) => { const on = t.dataset.mode === mode; t.classList.toggle('on', on); t.setAttribute('aria-checked', on); });
+  }
   function syncSettings() {
     wx.syncSettings();
     ref('quickToggle').checked = quickControl();
     ref('rememberToggle').checked = isRememberMeOn();
     ref('blurToggle').checked = getBlur();
-    ref('themeLabel').textContent = getTheme() === 'dark' ? 'Light Mode' : 'Dark Mode';
+    syncThemeTiles();
     ref('layoutSub').textContent = LAYOUT_LABELS[layout()] || 'Choose layout';
     syncLayoutSheet(); syncSortSheet();
     ref('hapController').checked = haptics.forController();
@@ -690,7 +695,7 @@ export function createDashboardView() {
       grid.style.opacity = '0.4';
       setTimeout(() => { grid.style.opacity = '1'; }, 350);
     }),
-    'theme-toggle': tap(() => { toggleTheme(); sheets.close(); }),
+    'theme-mode': tap((n) => setThemeMode(n.dataset.mode)),      // stays open so the sheet itself previews the new theme
     'manual': tap(async () => { await sheets.close(); location.assign(ASSETS.manual); }),
     'logout': tap(async () => {
       await sheets.close();
@@ -822,7 +827,7 @@ export function createDashboardView() {
     if (sheets.current === 'addToRoom') renderAddList();
   });
   onThemeChange(() => {
-    ref('themeLabel').textContent = getTheme() === 'dark' ? 'Light Mode' : 'Dark Mode';
+    syncThemeTiles();
     syncAurora();
     if (st.section === 'room') updateRoomHero(roomsStore.get(st.roomId));
     if (st.section === 'rooms') showAllRoomsImage(true);

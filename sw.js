@@ -16,7 +16,7 @@
  */
 
 /* BEGIN GENERATED (scripts/build-sw.mjs) */
-const VERSION = '5b5223c583';
+const VERSION = '8d1a25aef1';
 const PRECACHE_URLS = [
   './',
   'css/base/app.css',

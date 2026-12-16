@@ -3,13 +3,14 @@ import { PROVISIONING_URL, PROVISIONING_SSID } from '../../core/config.js';
 import { getProvisioning, clearProvisioning } from '../../core/provisioning.js';
 import { confirmDialog } from '../../ui/confirm.js';
 import { toast } from '../../core/toast.js';
+import { trackAuroraStatusBar } from '../../core/aurora.js';
 
 const EYE_OPEN = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
 const EYE_OFF = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
 const REQUEST_TIMEOUT_MS = 10000;
 
 const TEMPLATE = `
-<div class="app">
+<div class="app au au-compact">
   <div class="header">
     <div class="header-left">
       <div class="sub-greeting">AADAconnect</div>
@@ -165,9 +166,12 @@ export function createWifiView() {
     }
   });
 
+  const bar = trackAuroraStatusBar(el.querySelector('.app'));   // OS status bar follows the backdrop while scrolling
+
   return {
     el, level: 1,
     onShow() {
+      bar.start();
       const prov = getProvisioning();
       if (!prov) { toast('No device to configure', 'warn'); queueMicrotask(() => back('/home')); return; }
       ref('deviceCode').textContent = prov.device_id;
@@ -175,6 +179,7 @@ export function createWifiView() {
       status('', '');
     },
     onHide() {
+      bar.stop();
       clearTimeout(leaveTimer);
       inFlight?.abort();
       ssidInput.value = ''; passInput.value = ''; passInput.type = 'password';

@@ -10,9 +10,12 @@ function stored() {
   // legacy builds wrote both `appTheme` and `theme`
   return local.get(KEYS.theme) || local.get(KEYS.legacyTheme);
 }
+/** "Mid" is the original dark look (pale-bottomed aurora); "deep" fades that pale bottom to true black. Only meaningful in dark. */
+const storedTone = () => (local.get(KEYS.themeTone) === 'deep' ? 'deep' : 'mid');
 function apply(theme) {
   const root = document.documentElement;
   root.setAttribute('data-theme', theme);
+  root.setAttribute('data-tone', theme === 'light' ? 'light' : storedTone());
   document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.remove());
   const meta = document.createElement('meta');
   meta.name = 'theme-color';
@@ -22,6 +25,10 @@ function apply(theme) {
 }
 
 export const getTheme = () => document.documentElement.getAttribute('data-theme') || 'dark';
+/** 'light' | 'mid' | 'deep' — the backdrop palette in use (data-tone). */
+export const getTone = () => document.documentElement.getAttribute('data-tone') || 'mid';
+/** What the user picks in Settings: 'light' | 'mid' | 'dark'. */
+export const getThemeMode = () => ({ light: 'light', mid: 'mid', deep: 'dark' }[getTone()] || 'mid');
 export const onThemeChange = (fn) => emitter.on('change', fn);
 
 /** Call once at boot. First launch follows the OS theme (and keeps following it until the user picks one). */
@@ -29,7 +36,7 @@ export function initTheme() {
   apply(stored() || (systemQuery.matches ? 'light' : 'dark'));
   systemQuery.addEventListener('change', (e) => { if (!stored()) apply(e.matches ? 'light' : 'dark'); });
   window.addEventListener('storage', (e) => {
-    if (e.key === KEYS.theme && e.newValue) apply(e.newValue);
+    if ((e.key === KEYS.theme && e.newValue) || e.key === KEYS.themeTone) apply(stored() || 'dark');
   });
 }
 
@@ -40,7 +47,12 @@ export function setTheme(theme) {
   apply(theme);
   setTimeout(() => root.classList.remove('theme-transitioning'), 280);
 }
-export const toggleTheme = () => setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+export function setThemeMode(mode) {
+  if (mode !== 'light') local.set(KEYS.themeTone, mode === 'dark' ? 'deep' : 'mid');
+  setTheme(mode === 'light' ? 'light' : 'dark');
+}
+/** Cycles Light → Mid → Dark → Light (used by the quick toggle on the control screen). */
+export const toggleTheme = () => setThemeMode({ light: 'mid', mid: 'dark', dark: 'light' }[getThemeMode()]);
 
 /** Tint the system status bar (theme-color) to match what the app draws at the top; null → back to the theme colour. */
 export function setThemeColorOverride(color) {
