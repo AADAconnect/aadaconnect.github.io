@@ -1,0 +1,92 @@
+/* ───────────────────────────────────────────────────────────────────────────
+   Aurora — the Home section's backdrop (phones & tablets; laptops keep the neutral layout).
+   Colours were sampled from the design reference:
+     light : steel-blue  → deep indigo band → pale lavender
+     dark  : near-black  → electric-blue glow → pale lavender
+   Both fade to the same pale tone, so everything below the hero sits on one calm surface (--au-bottom).
+   The pale tone enters diagonally from the bottom-right (the radial "wash" layer) — that's what gives the
+   reference its soft, uneven mesh look instead of a flat vertical ramp.
+
+   How it works
+   · The gradient is the scroller's own background with `background-attachment: local`, so it scrolls away with the
+     content (no JS per frame) and never needs backdrop-filter (stacked blur layers glitch on Android Chrome).
+     It deliberately creates NO stacking context on .screen: the profile popover (z-index 500) must stay able to
+     rise above the dim/blur scrim (z-index 400), which is a sibling of .phone.
+   · Cards are translucent white over a smooth gradient — visually the same as frosted glass, far cheaper.
+   · Below the hero the page is a flat pale surface, so the same light-ink tokens work in BOTH themes.
+   · js/core/aurora.js mirrors the vertical stops to tint the OS status bar (theme-color) as you scroll.
+   ─────────────────────────────────────────────────────────────────────────── */
+@media (max-width: 1023.98px) {
+  .v-dashboard {
+    --au-h: calc(580px + env(safe-area-inset-top, 0px));   /* hero height — blue band sits behind the status card */
+    --au-bottom: #F0F0F5;                                  /* pale lavender everything below the hero rests on */
+  }
+
+  /* ── Palettes (vertical stops mirror js/core/aurora.js) ── */
+  [data-theme="light"] .v-dashboard {
+    --au-ink: #0B1220;                      /* header ink on the steel-blue top */
+    --au-ink-2: rgba(8, 14, 28, 0.74);
+    --au-hero:
+      radial-gradient(90% 46% at 108% 66%, rgba(244,243,248,.98) 0%, rgba(244,243,248,.9) 45%, rgba(244,243,248,0) 100%),
+      linear-gradient(180deg, #94B2C0 0%, #8EB4C3 6%, #7DA4BE 16%, #7699B4 26%, #768AAD 45%, #7385AC 55%, #8090BC 65%, #B0B6CE 74%, #DFDFEB 84%, #F0F0F5 94%, #F0F0F5 100%);
+  }
+  [data-theme="dark"] .v-dashboard {
+    --au-ink: #F6F9FF;                      /* header ink on the near-black top */
+    --au-ink-2: rgba(206, 216, 255, 0.84);
+    --au-hero:
+      radial-gradient(85% 44% at 112% 58%, rgba(240,240,246,.92) 0%, rgba(240,240,246,.78) 40%, rgba(240,240,246,0) 100%),
+      linear-gradient(180deg, #08090D 0%, #0C151E 11%, #1D233D 16%, #273760 21%, #354E8B 26%, #5472C5 35%, #6B89ED 45%, #89A4F6 55%, #A7B9F6 65%, #C8D6F8 74%, #E6E8F4 84%, #F0F0F5 94%, #F0F0F5 100%);
+  }
+
+  /* ── The surface itself (no ::before, no isolation → popovers/scrims keep their normal stacking) ── */
+  .v-dashboard .screen.au {
+    background-color: var(--au-bottom);
+    background-image: var(--au-hero);
+    background-repeat: no-repeat;
+    background-position: 0 0;
+    background-size: 100% var(--au-h);
+    background-attachment: local;                      /* moves with the scrolled content */
+  }
+
+  /* ── Header sits on the hero: theme-specific ink + glass round button ── */
+  .v-dashboard .screen.au .header { color: var(--au-ink); }
+  .v-dashboard .screen.au .sub-greeting,
+  .v-dashboard .screen.au .header-date { color: var(--au-ink-2); }
+  .v-dashboard .screen.au .header-date { font-weight: 600; }
+  .v-dashboard .screen.au .profile-btn {
+    background: rgba(255,255,255,.3); border-color: rgba(255,255,255,.55); color: var(--au-ink);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.55);
+  }
+
+  /* ── Everything below the header: light "glass" tokens in BOTH themes (dark ink on frosted white) ── */
+  .v-dashboard .screen.au > :not(.header) {
+    --text-primary: #0E1118; --text-secondary: #596075; --text-tertiary: rgba(14,17,24,.3);
+    --bg: #FFFFFF;                                      /* "inverse" text on black buttons / active chips */
+    --surface: rgba(255,255,255,.82);
+    --surface-secondary: rgba(30,40,80,.06);
+    --border: rgba(30,40,80,.08); --border-strong: rgba(30,40,80,.14);
+    --offline: rgba(14,17,24,.22);
+    --shadow-sm: 0 6px 18px rgba(24,32,64,.07), 0 1px 2px rgba(24,32,64,.04);
+    --shadow-md: 0 14px 34px rgba(24,32,64,.12);
+  }
+  /* Status card: frosted — brighter at the top edge, a touch more see-through at the bottom, luminous rim */
+  .v-dashboard .screen.au .ov-page > .overview {
+    background: linear-gradient(180deg, rgba(255,255,255,.9) 0%, rgba(255,255,255,.68) 100%);
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 10px 28px rgba(20,28,64,.13), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .v-dashboard .screen.au .room-tile:not(.add),
+  .v-dashboard .screen.au .device-card { border-color: rgba(255,255,255,.85); }
+
+  /* ── Bottom navigation: the backdrop's own colour fades in underneath, and the pill becomes frosted glass ── */
+  html[data-theme] .v-dashboard.au-home .nav-fade {
+    background: linear-gradient(to top, var(--au-bottom) 30%, rgba(240,240,245,0) 100%);
+  }
+  .v-dashboard.au-home .bottom-nav {
+    --text-primary: #0E1118; --text-secondary: #666D80; --bg: #FFFFFF;
+    background: rgba(255,255,255,.88); border-color: rgba(255,255,255,.9);
+    box-shadow: 0 8px 22px rgba(24,32,64,.14), inset 0 1px 0 #FFFFFF;
+  }
+  [data-theme="dark"] .v-dashboard.au-home .nav-item.active .nav-icon { box-shadow: 0 6px 16px rgba(14,17,24,.22); }  /* no white glow on a white pill */
+}
+

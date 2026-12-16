@@ -1,0 +1,122 @@
+/* Dashboard — laptop / desktop layout (≥ 1024px): sidebar navigation, wide responsive content, centred dialogs. */
+@media (min-width: 1024px) {
+  .v-dashboard { justify-content: stretch; }
+  .v-dashboard .phone { max-width: none; display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+
+  /* ── Sidebar (the bottom nav re-flowed vertically) ── */
+  .v-dashboard .nav-fade { display: none; }
+  .v-dashboard .bottom-nav {
+    position: static; grid-column: 1; grid-row: 1; width: auto; height: 100%; margin: 0;
+    border-radius: 0; border: 0; border-right: 1px solid var(--border); box-shadow: none; background: var(--surface);
+    display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 4px; padding: 24px 14px 18px;
+    z-index: 30;
+  }
+  .v-dashboard .sb-brand { display: flex; align-items: center; gap: 12px; padding: 4px 10px 24px; order: 0; }
+  .v-dashboard .logo-mark {
+    width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; overflow: hidden; display: grid; place-items: center;
+    background: var(--surface-secondary); border: 1px solid var(--border);
+  }
+  .v-dashboard .logo-mark img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+  .v-dashboard .sb-name { font-size: 18px; font-weight: 700; letter-spacing: -0.4px; }
+  .v-dashboard .sb-name b { font-weight: 300; opacity: 0.8; }
+
+  .v-dashboard .nav-item {
+    flex: none; width: 100%; flex-direction: row; justify-content: flex-start; align-items: center; gap: 14px;
+    padding: 12px 14px; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: left;
+    transition: background var(--dur-2) ease, color var(--dur-2) ease, transform var(--dur-1) var(--ease-out);
+  }
+  .v-dashboard .nav-item[data-action="nav-add"]  { order: 1; margin-bottom: 14px; background: var(--active-light); color: #fff; justify-content: center; }
+  .v-dashboard .nav-item[data-action="nav-home"]   { order: 2; }
+  .v-dashboard .nav-item[data-action="nav-search"] { order: 3; }
+  .v-dashboard .nav-item[data-action="nav-rooms"]  { order: 4; }
+  .v-dashboard .nav-item[data-action="nav-more"]   { order: 5; }
+  .v-dashboard .nav-icon, .v-dashboard .nav-item.active .nav-icon, .v-dashboard .nav-add-ico {
+    padding: 0; width: 22px; height: 22px; background: none; box-shadow: none; transform: none; color: inherit; border-radius: 0;
+  }
+  [data-theme="dark"] .v-dashboard .nav-item.active .nav-icon,
+  [data-theme="light"] .v-dashboard .nav-item.active .nav-icon { box-shadow: none; background: none; }
+  .v-dashboard .nav-item:active .nav-icon { transform: none; }
+  .v-dashboard .nav-item.active { background: var(--surface-secondary); color: var(--text-primary); }
+  .v-dashboard .nav-item.active .nav-icon { color: var(--active-light); }
+  .v-dashboard .nav-item.has-update .nav-icon::after { top: -2px; right: -3px; border-color: var(--surface); }
+  .v-dashboard .nav-item.nav-disabled { opacity: 1; pointer-events: auto; }   /* Add works from every page on a laptop */
+  .v-dashboard .sb-foot { display: block; order: 9; margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--border); }
+  .v-dashboard .sb-conn { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+  .v-dashboard .sb-conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--offline); transition: background .3s; }
+  .v-dashboard .sb-conn.is-live i { background: var(--online); box-shadow: 0 0 0 3px var(--online-dim); }
+  .v-dashboard .sb-user { margin-top: 8px; font-size: 12px; color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @media (hover: hover) {
+    .v-dashboard .nav-item:not(.active):not([data-action="nav-add"]):hover { background: var(--surface-secondary); color: var(--text-primary); }
+    .v-dashboard .nav-item[data-action="nav-add"]:hover { filter: brightness(1.06); }
+  }
+
+  /* ── Main column ── */
+  .v-dashboard .screen { grid-column: 2; grid-row: 1; padding: 0 clamp(28px, 4vw, 64px) 56px; align-items: center; }
+  .v-dashboard .screen > * { width: 100%; max-width: var(--content-max); }
+  .v-dashboard .header, .v-dashboard .search-wrap, .v-dashboard .room-scroll, .v-dashboard .sort-row,
+  .v-dashboard .device-grid, .v-dashboard .rooms-view, .v-dashboard .strip-head { padding-left: 0; padding-right: 0; }
+  .v-dashboard .header { padding-top: 40px; padding-bottom: 10px; }
+  .v-dashboard .screen { --pad: clamp(28px, 4vw, 64px); }
+  .v-dashboard .screen.is-room > .header {
+    max-width: none; width: calc(100% + 2 * var(--pad)); margin-left: calc(-1 * var(--pad)); margin-right: calc(-1 * var(--pad));
+    padding-left: var(--pad); padding-right: var(--pad); min-height: clamp(300px, 30vw, 420px) !important;
+    background-size: cover !important; background-position: center 42% !important; justify-content: flex-end;
+  }
+  .v-dashboard .greeting { font-size: 44px; letter-spacing: -1.4px; }
+  .v-dashboard .header-date { font-size: 14px; }
+  .v-dashboard .profile-popover { right: 0; }
+
+  .v-dashboard .overview {
+    margin: 14px 0 0; padding: 28px 32px 24px; border-radius: 24px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 56px; row-gap: 24px; align-items: center;
+  }
+  .v-dashboard .ov-main { grid-column: 1; grid-row: 1; }
+  .v-dashboard .ov-stats { grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0; display: flex; }
+  .v-dashboard .ov-stat { padding: 0 36px; min-width: 132px; }
+  .v-dashboard .ov-stat:last-child { padding-right: 0; }
+  .v-dashboard .ov-stat b { font-size: 34px; }
+  .v-dashboard .ov-actions { grid-column: 1 / -1; grid-row: 2; margin: 0; padding-top: 22px; border-top: 1px solid var(--border); }
+  .v-dashboard .ov-btn { flex: 0 0 auto; padding: 0 22px; height: 46px; }
+  .v-dashboard .ov-title { font-size: 30px; letter-spacing: -0.8px; }
+  .v-dashboard .ov-sub { font-size: 15px; }
+  .v-dashboard .ov-ring { width: 68px; height: 68px; }
+  .v-dashboard .ov-ring b { font-size: 20px; }
+  @media (hover: hover) { .v-dashboard .ov-btn:hover { background: var(--surface-tertiary, var(--border)); } .v-dashboard .ov-btn.primary:hover { background: var(--text-primary); opacity: 0.88; } }
+
+  .v-dashboard .rooms-strip { margin-top: 32px; }
+  .v-dashboard .strip-scroll { padding-left: 0; padding-right: 0; scroll-padding: 0; }
+  .v-dashboard .room-tile { flex-basis: 176px; height: 128px; padding: 16px; }
+  .v-dashboard .room-tile.add { flex-basis: 128px; }
+  @media (hover: hover) { .v-dashboard .room-tile:hover { background: var(--surface-secondary); } .v-dashboard .room-tile:active { transform: scale(0.98); } }
+
+  .v-dashboard .room-scroll { padding-top: 30px; }
+  .v-dashboard .sort-row { padding-top: 26px; padding-bottom: 14px; }
+  .v-dashboard .device-grid { grid-template-columns: repeat(auto-fill, minmax(244px, 1fr)); gap: 20px; padding-top: 4px; padding-bottom: 4px; }
+  .v-dashboard .device-grid.layout-list { grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); }
+  .v-dashboard .device-card { min-height: 200px; padding: 20px; }
+  .v-dashboard .d-model-large { width: 132px; height: 132px; }
+
+  .v-dashboard .rooms-view.active { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; padding: 4px 0; }
+  .v-dashboard .rooms-view .room-card { margin-bottom: 0; }
+  @media (hover: hover) { .v-dashboard .room-card:hover { background: var(--surface-secondary); } }
+  .v-dashboard .rooms-empty { grid-column: 1 / -1; }
+  .v-dashboard .ptr { display: none; }
+
+  /* ── Bottom sheets become centred dialogs ── */
+  .v-dashboard .sheet {
+    left: 50%; top: 50%; bottom: auto; right: auto; width: min(560px, calc(100vw - 48px)); max-width: none; max-height: min(80vh, 760px);
+    border: 1px solid var(--border-strong); border-radius: 30px; padding-bottom: 26px; box-shadow: var(--shadow-lg);
+    transform: translate(-50%, -46%) scale(0.96); opacity: 0; pointer-events: none;
+    transition: transform 0.34s var(--ease-out), opacity 0.2s ease;
+  }
+  .v-dashboard .sheet.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+  .v-dashboard .sheet-handle { display: none; }
+  .v-dashboard .sheet-handle-area { padding-top: 22px; }
+  .v-dashboard .overlay { z-index: 200; }
+  @media (hover: hover) { .v-dashboard .sheet-item:hover { background: var(--surface-secondary); } .v-dashboard .sort-opt:hover, .v-dashboard .layout-opt:hover { background: var(--surface-secondary); } }
+}
+
+/* Large laptops / desktops: a touch more air */
+@media (min-width: 1440px) {
+  .v-dashboard .device-grid { grid-template-columns: repeat(auto-fill, minmax(264px, 1fr)); }
+}

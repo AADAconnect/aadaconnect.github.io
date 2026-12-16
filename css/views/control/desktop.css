@@ -1,0 +1,40 @@
+/* Controller — laptop (≥ 1024px): a full page split in two. The device is the stage on the left (bigger),
+   every control is on the right. Same components and styling as the phone version. */
+@media (min-width: 1024px) {
+  .v-control .phone { max-width: 1320px; padding: 0 clamp(32px, 4vw, 72px); }
+  .v-control .header { padding: 28px 0 8px; }
+  .v-control .content { flex-direction: row; align-items: stretch; gap: clamp(40px, 6vw, 120px); overflow: hidden; padding-bottom: 44px; }
+
+  .v-control .hero-section { flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; }
+  .v-control .hero-glow { width: 300px; height: 300px; }
+  .v-control .hero-image { width: min(500px, 100%); height: auto; max-height: 70vh; max-width: none; }
+
+  .v-control .bottom-section {
+    flex: 0 0 clamp(440px, 38%, 500px); align-self: center; max-height: 100%; overflow-y: auto; scrollbar-width: none;
+    padding: 34px 34px 12px; border-radius: 28px; background: var(--surface); border: 1px solid var(--border);
+  }
+  .v-control .bottom-section::-webkit-scrollbar { display: none; }
+  .v-control .device-card-header { padding: 0 !important; }
+  .v-control .device-label-tag { font-size: 11px; }
+  .v-control .device-name-text { font-size: 34px; letter-spacing: -1px; }
+  .v-control .power-toggle-wrap { padding: 8px 0; }
+  .v-control .power-toggle-title { font-size: 17px; }
+  .v-control .power-status-text { font-size: 14px; }
+  .v-control .feature-cards-row { padding: 22px 0; }
+  .v-control .feature-card-label { font-size: 13px; }
+  .v-control .conn-text { font-size: 14px; }
+
+  /* sheets become centred dialogs */
+  .v-control .sheet {
+    left: 50%; top: 50%; bottom: auto; right: auto; width: min(520px, calc(100vw - 48px)); max-width: none; max-height: min(80vh, 720px);
+    border: 1px solid var(--border-strong); border-radius: 28px; box-shadow: var(--shadow-lg);
+    transform: translate(-50%, -46%) scale(0.96); opacity: 0; pointer-events: none;
+    transition: transform 0.34s var(--ease-out), opacity 0.2s ease;
+  }
+  .v-control .sheet.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
+  .v-control .sheet-handle { display: none; }
+  @media (hover: hover) {
+    .v-control .back-btn:hover, .v-control .icon-btn:hover, .v-control .action-chip:hover { background: var(--surface-secondary); border-color: var(--border-strong); }
+    .v-control .feature-card:hover { background: var(--surface-secondary); }
+  }
+}

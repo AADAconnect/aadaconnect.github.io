@@ -1,0 +1,145 @@
+/* Dashboard — home status card, rooms strip, restrained card/nav refinements, skeletons, empty state, pull-to-refresh.
+   Design principles: neutral surfaces, one accent used sparingly, hairline dividers, no gradients/glows/coloured shadows,
+   motion = transform + opacity only. Same .v-dashboard scope as the base styles; loaded after them. */
+
+/* ───────── Header ───────── */
+.v-dashboard .header-date { margin-top: 8px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+/* ───────── Status card ───────── */
+.v-dashboard .overview {
+  margin: 8px 24px 0; padding: 20px 20px 18px; border-radius: 24px;
+  background: var(--surface); border: 1px solid var(--border); box-shadow: none; color: var(--text-primary);
+}
+.v-dashboard .ov-main { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.v-dashboard .ov-text { min-width: 0; }
+.v-dashboard .ov-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.2px; color: var(--text-secondary); }
+.v-dashboard .ov-title { margin-top: 4px; font-size: 24px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+.v-dashboard .ov-sub { margin-top: 5px; font-size: 14px; font-weight: 400; line-height: 1.35; color: var(--text-secondary); }
+
+.v-dashboard .ov-ring { position: relative; width: 56px; height: 56px; flex-shrink: 0; display: grid; place-items: center; }
+.v-dashboard .ov-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.v-dashboard .ov-ring circle { fill: none; stroke-width: 5; }
+.v-dashboard .ov-ring-track { stroke: var(--surface-secondary); }
+.v-dashboard .ov-ring-fill { stroke: var(--online); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.8s var(--ease-out); }
+.v-dashboard .ov-ring b { position: relative; font-size: 17px; font-weight: 700; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; }
+
+.v-dashboard .ov-stats { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border); }
+.v-dashboard .ov-stat { padding-left: 16px; border-left: 1px solid var(--border); }
+.v-dashboard .ov-stat:first-child { padding-left: 0; border-left: 0; }
+.v-dashboard .ov-stat b { display: block; font-size: 26px; font-weight: 600; letter-spacing: -0.6px; line-height: 1; font-variant-numeric: tabular-nums; }
+.v-dashboard .ov-stat span { display: block; margin-top: 6px; font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+
+.v-dashboard .ov-actions { display: flex; gap: 10px; margin-top: 18px; }
+.v-dashboard .ov-btn {
+  flex: 1; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 600; white-space: nowrap; color: var(--text-primary);
+  background: var(--surface-secondary); border: 1px solid var(--border);
+  transition: transform var(--dur-1) var(--ease-out), opacity var(--dur-2) ease, background var(--dur-2) ease;
+}
+.v-dashboard .ov-btn i { font-size: 13px; opacity: 0.85; }
+.v-dashboard .ov-btn.primary { background: var(--text-primary); color: var(--bg); border-color: transparent; }
+.v-dashboard .ov-btn.is-idle { opacity: 0.45; }
+.v-dashboard .ov-btn:active { transform: scale(0.97); }
+
+/* ───────── Rooms strip ───────── */
+.v-dashboard .rooms-strip { margin-top: 26px; flex-shrink: 0; }
+.v-dashboard .rooms-strip.is-empty { display: none; }
+.v-dashboard .strip-head { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.v-dashboard .strip-head h2 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: var(--text-secondary); }
+.v-dashboard .strip-link { font-size: 13px; font-weight: 500; color: var(--active-blue); display: flex; align-items: center; gap: 5px; padding: 4px 0; }
+.v-dashboard .strip-link i { font-size: 9px; }
+.v-dashboard .strip-scroll {
+  display: flex; gap: 12px; padding: 12px 24px 4px; overflow-x: auto; scrollbar-width: none;
+  scroll-snap-type: x proximity; scroll-padding: 0 24px; overscroll-behavior-x: contain;
+}
+.v-dashboard .strip-scroll::-webkit-scrollbar { display: none; }
+.v-dashboard .room-tile {
+  scroll-snap-align: start; flex: 0 0 132px; height: 104px; padding: 14px; border-radius: 20px; text-align: left;
+  display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border);
+  transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) ease;
+}
+.v-dashboard .room-tile:active { transform: scale(0.97); }
+.v-dashboard .rt-emoji { width: 36px; height: 36px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 19px; background: var(--surface-secondary); }
+.v-dashboard .rt-name { display: block; font-size: 14px; font-weight: 600; letter-spacing: -0.2px; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.v-dashboard .rt-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+.v-dashboard .room-tile.has-on .rt-sub { color: var(--online); font-weight: 500; }
+.v-dashboard .room-tile.add { flex-basis: 108px; align-items: center; justify-content: center; gap: 8px; text-align: center; background: transparent; border: 1px dashed var(--border-strong); }
+.v-dashboard .rt-plus { width: 32px; height: 32px; border-radius: 50%; background: var(--surface-secondary); display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--text-secondary); }
+.v-dashboard .room-tile.add .rt-name { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+
+/* ───────── Filter chips + section rhythm ───────── */
+.v-dashboard .room-scroll { padding-top: 24px; }
+.v-dashboard .room-chip { transition: transform var(--dur-1) var(--ease-out), background var(--dur-2) ease, color var(--dur-2) ease; }
+.v-dashboard .room-chip:active { transform: scale(0.96); }
+.v-dashboard .sort-row { padding-top: 22px; }
+
+/* ───────── Device cards: neutral by default, a quiet tint when switched on (no glow) ───────── */
+.v-dashboard .device-card { transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-2) ease, background var(--dur-3) ease; }
+.v-dashboard .device-card:active { transform: scale(0.98); }
+.v-dashboard .device-card.card-flipping:active { transform: none; }
+html[data-theme] .v-dashboard .device-card.online { border-color: var(--border-strong); box-shadow: var(--shadow-sm); }
+html[data-theme] .v-dashboard .device-card.online::before { background: none; }
+html[data-theme] .v-dashboard .device-card.power-on.online {
+  border-color: color-mix(in srgb, var(--online) 32%, var(--border)); box-shadow: var(--shadow-sm);
+  background: color-mix(in srgb, var(--online) 6%, var(--surface));
+}
+.v-dashboard .device-card.online .card-status-dot { box-shadow: none; }
+.v-dashboard .card-toggle-track { transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2) ease; }
+.v-dashboard .card-toggle:active .card-toggle-track { transform: scale(0.92); }
+.v-dashboard .card-toggle input:checked + .card-toggle-track { background: var(--online); border-color: transparent; box-shadow: none; }
+.v-dashboard .card-toggle { position: relative; }
+.v-dashboard .card-toggle.pending::after {          /* waiting-for-device ring — transform/opacity only */
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255,159,10,0.7); pointer-events: none;
+  animation: ringOut 1s var(--ease-out) infinite;
+}
+
+/* ───────── Skeletons + empty state ───────── */
+.v-dashboard .skel-card {
+  display: flex; flex-direction: column; min-height: 176px; padding: 16px; border-radius: 24px;
+  background: var(--surface); border: 1px solid var(--border); animation: fadeIn var(--dur-3) ease both;
+}
+.v-dashboard .skel-card:nth-child(2) { animation-delay: 60ms; } .v-dashboard .skel-card:nth-child(3) { animation-delay: 120ms; } .v-dashboard .skel-card:nth-child(4) { animation-delay: 180ms; }
+.v-dashboard .empty-hero { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 16px 12px; }
+.v-dashboard .empty-icon { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); }
+.v-dashboard .empty-title { margin-top: 20px; font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
+.v-dashboard .empty-sub { margin-top: 8px; max-width: 300px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.v-dashboard .empty-cta {
+  margin-top: 22px; height: 46px; padding: 0 24px; border-radius: 12px; display: inline-flex; align-items: center; gap: 9px;
+  font-size: 15px; font-weight: 600; color: var(--bg); background: var(--text-primary); transition: transform var(--dur-1) var(--ease-out);
+}
+.v-dashboard .empty-cta:active { transform: scale(0.97); }
+
+/* ───────── Phone navigation ───────── */
+.v-dashboard .nav-icon { transition: transform var(--dur-2) var(--ease-spring), background var(--dur-2) ease, color var(--dur-2) ease; }
+.v-dashboard .nav-item:active .nav-icon { transform: scale(0.9); }
+.v-dashboard .nav-add-ico { background: var(--active-light); color: #fff; transform: none; box-shadow: none; }
+.v-dashboard .sb-brand, .v-dashboard .sb-foot { display: none; }
+
+/* ───────── Searching: get the status card out of the way ───────── */
+.v-dashboard .screen.is-searching .overview,
+.v-dashboard .screen.is-searching .rooms-strip { display: none; }
+.v-dashboard .stagger > .device-grid, .v-dashboard .stagger > .rooms-view { animation: none; }
+.v-dashboard .stagger > * { animation-name: riseIn; animation-duration: 0.45s; }
+
+/* ───────── Pull to refresh ───────── */
+.v-dashboard .ptr { position: absolute; top: 0; left: 0; right: 0; height: 0; z-index: 4; pointer-events: none; display: flex; justify-content: center; }
+.v-dashboard .ptr-dot {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--text-primary);
+  background: var(--surface); border: 1px solid var(--border-strong); box-shadow: var(--shadow-sm);
+  opacity: var(--p, 0); transform: translate3d(0, var(--y, 0px), 0) scale(calc(0.6 + var(--p, 0) * 0.4));
+}
+.v-dashboard .ptr-dot i { transition: transform var(--dur-2) var(--ease-spring); transform: rotate(calc(var(--p, 0) * 160deg)); }
+.v-dashboard .ptr.is-ready .ptr-dot i { transform: rotate(180deg); }
+.v-dashboard .ptr.is-busy .ptr-dot i { transform: none; animation: spin 0.8s linear infinite; }
+.v-dashboard .ptr.is-busy .ptr-dot i::before { content: "\f021"; }
+
+/* Direct children of the scroll column must never shrink */
+.v-dashboard .screen > * { flex-shrink: 0; }
+
+@media (max-width: 370px) { .v-dashboard .ov-title { font-size: 21px; } .v-dashboard .ov-stat b { font-size: 22px; } }
+@media (prefers-reduced-motion: reduce) {
+  .v-dashboard .ov-ring-fill { transition: none; }
+  .v-dashboard .card-toggle.pending::after { animation: none; }
+}

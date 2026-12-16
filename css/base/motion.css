@@ -1,0 +1,25 @@
+/* Shared motion primitives. Rules: animate only transform + opacity (compositor-only), never filter/blur/box-shadow;
+   every infinite animation is paused in hidden views (display:none) and disabled under prefers-reduced-motion. */
+@keyframes riseIn   { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fadeIn   { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popIn    { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes shimmerX { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+@keyframes spin     { to { transform: rotate(360deg); } }
+@keyframes ringOut  { 0% { transform: scale(0.9); opacity: 0.55; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* Staggered entrance: put .stagger on a container, children get --i from JS or nth-child */
+.stagger > * { animation: riseIn var(--dur-4) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 55ms); }
+
+/* Press feedback for anything tappable that opts in */
+.pressable { transition: transform var(--dur-1) var(--ease-out); }
+.pressable:active { transform: scale(0.96); }
+
+/* Skeleton block */
+.skel { position: relative; overflow: hidden; background: var(--surface-secondary); border-radius: 10px; }
+.skel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent); animation: shimmerX 1.4s var(--ease-inout) infinite; }
+[data-theme="light"] .skel::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,0.7), transparent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .skel::after { animation: none !important; }
+  * { scroll-behavior: auto !important; }
+}
