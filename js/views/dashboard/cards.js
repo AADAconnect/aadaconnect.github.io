@@ -166,9 +166,9 @@ export const emptyState = {
   connecting: [0, 1, 2, 3].map(skeletonCard).join(''),
   noDevices: `
     <div class="empty-hero">
-      <div class="empty-icon"><i class="fa-solid fa-plug"></i></div>
+      <img class="empty-art" src="${ASSETS.emptyDevices}" width="560" height="469" alt="" decoding="async" draggable="false">
       <div class="empty-title">No devices yet</div>
-      <div class="empty-sub">Plug in an AADA smart plug, then add it here. Setup takes about a minute.</div>
+      <div class="empty-sub">Power on an AADA device, then add it here. Setup takes about a minute.</div>
       <button type="button" class="empty-cta" data-action="nav-add"><i class="fa-solid fa-plus"></i> Add a device</button>
     </div>`,
   noMatches: `
@@ -179,8 +179,8 @@ export const emptyState = {
     </div>`,
   emptyRoom: `
     <div class="state-block">
-      <div class="state-icon"><i class="fa-solid fa-plug-circle-plus"></i></div>
+      <div class="state-icon"><i class="fa-solid fa-circle-plus"></i></div>
       <div class="state-title">No Devices in This Room</div>
-      <div class="state-sub">Tap "Add Device" above to put plugs in this room</div>
+      <div class="state-sub">Tap "Add Device" above to put devices in this room</div>
     </div>`,
 };

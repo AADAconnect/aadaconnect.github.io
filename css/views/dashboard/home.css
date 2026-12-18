@@ -101,7 +101,8 @@ html[data-theme] .v-dashboard .device-card.power-on.online {
   background: var(--surface); border: 1px solid var(--border); animation: fadeIn var(--dur-3) ease both;
 }
 .v-dashboard .skel-card:nth-child(2) { animation-delay: 60ms; } .v-dashboard .skel-card:nth-child(3) { animation-delay: 120ms; } .v-dashboard .skel-card:nth-child(4) { animation-delay: 180ms; }
-.v-dashboard .empty-hero { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 36px 16px 12px; }
+.v-dashboard .empty-hero { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 16px 12px; }
+.v-dashboard .empty-art { width: min(300px, 84%); height: auto; display: block; margin: 0 auto -6px; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .v-dashboard .empty-icon { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-size: 28px; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); }
 .v-dashboard .empty-title { margin-top: 20px; font-size: 20px; font-weight: 600; letter-spacing: -0.3px; }
 .v-dashboard .empty-sub { margin-top: 8px; max-width: 300px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }

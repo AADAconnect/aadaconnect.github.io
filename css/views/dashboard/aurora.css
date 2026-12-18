@@ -114,4 +114,17 @@
     background: rgba(18, 20, 30, 0.9); border-color: rgba(255, 255, 255, 0.1);
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
+
+  /* ── Add-device screen: its bottom dock is a sibling of the scroller, so it needs the same tone treatment ── */
+  :root .v-wifi .bottom-nav-wrap { background: linear-gradient(to top, var(--au-bottom) 55%, var(--au-bottom-0) 100%); }   /* :root → outranks wifi.css's own fade */
+  :root:not([data-tone="deep"]) .v-wifi .bottom-nav {
+    --text-primary: #0E1118; --text-secondary: #666D80; --bg: #FFFFFF;
+    background: rgba(255,255,255,.88); border-color: rgba(255,255,255,.9);
+    box-shadow: 0 8px 22px rgba(24,32,64,.14), inset 0 1px 0 #FFFFFF;
+  }
+  :root[data-tone="mid"] .v-wifi .nav-item.active .nav-icon { box-shadow: 0 6px 16px rgba(14,17,24,.22); }   /* no white glow on a white pill */
+  :root[data-tone="deep"] .v-wifi .bottom-nav {
+    background: rgba(18, 20, 30, 0.9); border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
 }

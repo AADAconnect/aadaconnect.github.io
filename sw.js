@@ -16,9 +16,10 @@
  */
 
 /* BEGIN GENERATED (scripts/build-sw.mjs) */
-const VERSION = '8d1a25aef1';
+const VERSION = 'c2833f3819';
 const PRECACHE_URLS = [
   './',
+  'assets/dashboard_alert.png',
   'css/base/app.css',
   'css/base/fonts.css',
   'css/base/motion.css',

@@ -216,80 +216,89 @@ export const dashboardTemplate = `
 
 ${sheet('settings', 'Settings', 'sheet-close', 'fa-chevron-left', `
   <div class="sheet-cat">Control</div>
-  <div class="sheet-item" data-action="refresh">
-    <div class="item-icon"><i class="fa-solid fa-rotate-right"></i></div>
-    <div class="item-body"><div class="item-title">Refresh Devices</div><div class="item-sub">Ping all devices for latest status</div></div>
+  <div class="sheet-group">
+    <div class="sheet-item" data-action="refresh">
+      <div class="item-icon ic-blue"><i class="fa-solid fa-rotate-right"></i></div>
+      <div class="item-body"><div class="item-title">Refresh Devices</div><div class="item-sub">Ping all devices for latest status</div></div>
+      
+    </div>
+    <div class="sheet-item no-pointer">
+      <div class="item-icon ic-orange"><i class="fa-solid fa-bolt"></i></div>
+      <div class="item-body"><div class="item-title">Quick Control <span class="info-badge" data-tip="qcTooltip">i</span></div><div class="item-sub">Toggle power directly from the card</div></div>
+      ${toggle('quickToggle')}
+    </div>
+    <div id="qcTooltip">💡 Enable to show a power toggle on each device card</div>
   </div>
-  <div class="sheet-item no-pointer">
-    <div class="item-icon"><i class="fa-solid fa-bolt"></i></div>
-    <div class="item-body"><div class="item-title">Quick Control <span class="info-badge" data-tip="qcTooltip">i</span></div><div class="item-sub">Toggle power directly from card</div></div>
-    ${toggle('quickToggle')}
-  </div>
-  <div id="qcTooltip">💡 Enable to show a power toggle on each device card</div>
 
   <div class="sheet-cat">Appearance</div>
-  <div class="theme-block">
-    <div class="theme-head">
-      <div class="item-icon"><i class="fa-solid fa-circle-half-stroke"></i></div>
-      <div class="item-body"><div class="item-title">Theme</div><div class="item-sub">Light, Mid or true Dark</div></div>
+  <div class="sheet-group">
+    <div class="theme-block">
+      <div class="theme-head">
+        <div class="item-icon ic-indigo"><i class="fa-solid fa-circle-half-stroke"></i></div>
+        <div class="item-body"><div class="item-title">Theme</div><div class="item-sub">Light, Mid or true Dark</div></div>
+      </div>
+      <div class="theme-tiles" role="radiogroup" aria-label="Theme">
+        <button type="button" class="theme-tile" data-action="theme-mode" data-mode="light" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Light</span></button>
+        <button type="button" class="theme-tile" data-action="theme-mode" data-mode="mid" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Mid</span></button>
+        <button type="button" class="theme-tile" data-action="theme-mode" data-mode="dark" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Dark</span></button>
+      </div>
     </div>
-    <div class="theme-tiles" role="radiogroup" aria-label="Theme">
-      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="light" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Light</span></button>
-      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="mid" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Mid</span></button>
-      <button type="button" class="theme-tile" data-action="theme-mode" data-mode="dark" role="radio" aria-checked="false"><span class="tt-prev"></span><span class="tt-name">Dark</span></button>
+    <div class="sheet-item no-pointer">
+      <div class="item-icon ic-teal"><i class="fa-solid fa-droplet"></i></div>
+      <div class="item-body"><div class="item-title">Background Blur</div><div class="item-sub">Soften the screen behind dialogs</div></div>
+      ${toggle('blurToggle')}
     </div>
-  </div>
-  <div class="sheet-item no-pointer">
-    <div class="item-icon"><i class="fa-solid fa-droplet"></i></div>
-    <div class="item-body"><div class="item-title">Background Blur</div><div class="item-sub">Blur the screen behind dialogs. Turn off if the app feels slow.</div></div>
-    ${toggle('blurToggle')}
-  </div>
-  <div class="sheet-item" data-action="layout-open">
-    <div class="item-icon"><i class="fa-solid fa-table-cells-large"></i></div>
-    <div class="item-body"><div class="item-title">Device Layout</div><div class="item-sub" data-ref="layoutSub">Grid — 2-column tiles</div></div>
-    <i class="fa-solid fa-chevron-right item-chevron"></i>
-  </div>
-  <div class="sheet-item" data-action="haptics-open">
-    <div class="item-icon"><i class="fa-solid fa-hand-pointer"></i></div>
-    <div class="item-body"><div class="item-title">Haptic Feedback</div><div class="item-sub">Configure vibration settings</div></div>
-    <i class="fa-solid fa-chevron-right item-chevron"></i>
+    <div class="sheet-item" data-action="layout-open">
+      <div class="item-icon ic-purple"><i class="fa-solid fa-table-cells-large"></i></div>
+      <div class="item-body"><div class="item-title">Device Layout</div><div class="item-sub" data-ref="layoutSub">Grid — 2-column tiles</div></div>
+      <i class="fa-solid fa-chevron-right item-chevron"></i>
+    </div>
+    <div class="sheet-item" data-action="haptics-open">
+      <div class="item-icon ic-pink"><i class="fa-solid fa-hand-pointer"></i></div>
+      <div class="item-body"><div class="item-title">Haptic Feedback</div><div class="item-sub">Vibration strength and where it plays</div></div>
+      <i class="fa-solid fa-chevron-right item-chevron"></i>
+    </div>
   </div>
 
   <div class="sheet-cat">Services</div>
-  <div class="sheet-item" data-wx="open-services">
-    <div class="item-icon"><i class="fa-solid fa-puzzle-piece"></i></div>
-    <div class="item-body"><div class="item-title">Additional Services</div><div class="item-sub" data-ref="wxSettingsSub">Weather and more</div></div>
-    <i class="fa-solid fa-chevron-right item-chevron"></i>
-  </div>
-  <div class="sheet-item no-pointer">
-    <div class="item-icon"><i class="fa-solid fa-cloud-sun"></i></div>
-    <div class="item-body"><div class="item-title">Account button as weather identifier</div><div class="item-sub">Sun, clouds, rain… live on your account button</div></div>
-    ${toggle('wxIdentToggle')}
-  </div>
-
-  <div class="sheet-cat">Help</div>
-  <div class="sheet-item" data-action="manual">
-    <div class="item-icon"><i class="fa-solid fa-book-open"></i></div>
-    <div class="item-body"><div class="item-title">User Manual</div><div class="item-sub">Guide, tips and how-tos</div></div>
-    <i class="fa-solid fa-chevron-right item-chevron"></i>
+  <div class="sheet-group">
+    <div class="sheet-item" data-wx="open-services">
+      <div class="item-icon ic-green"><i class="fa-solid fa-puzzle-piece"></i></div>
+      <div class="item-body"><div class="item-title">Additional Services</div><div class="item-sub" data-ref="wxSettingsSub">Weather and more</div></div>
+      <i class="fa-solid fa-chevron-right item-chevron"></i>
+    </div>
+    <div class="sheet-item no-pointer">
+      <div class="item-icon ic-sky"><i class="fa-solid fa-cloud-sun"></i></div>
+      <div class="item-body"><div class="item-title">Weather on account button</div><div class="item-sub">Sun, clouds and rain on your profile icon</div></div>
+      ${toggle('wxIdentToggle')}
+    </div>
   </div>
 
-  <div class="sheet-cat">App</div>
-  <div class="sheet-item" data-action="update-action" data-ref="updateRow">
-    <div class="item-icon" data-ref="updateIcon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
-    <div class="item-body"><div class="item-title" data-ref="updateTitle">Check for Updates</div><div class="item-sub" data-ref="updateSub"></div></div>
+  <div class="sheet-cat">Help &amp; updates</div>
+  <div class="sheet-group">
+    <div class="sheet-item" data-action="manual">
+      <div class="item-icon ic-indigo"><i class="fa-solid fa-book-open"></i></div>
+      <div class="item-body"><div class="item-title">User Manual</div><div class="item-sub">Guide, tips and how-tos</div></div>
+      <i class="fa-solid fa-chevron-right item-chevron"></i>
+    </div>
+    <div class="sheet-item" data-action="update-action" data-ref="updateRow">
+      <div class="item-icon ic-green" data-ref="updateIcon"><i class="fa-solid fa-cloud-arrow-down"></i></div>
+      <div class="item-body"><div class="item-title" data-ref="updateTitle">Check for Updates</div><div class="item-sub" data-ref="updateSub"></div></div>
+    </div>
   </div>
 
   <div class="sheet-cat">Account</div>
-  <div class="sheet-item no-pointer">
-    <div class="item-icon"><i class="fa-solid fa-user-shield"></i></div>
-    <div class="item-body"><div class="item-title">Remember Me <span class="info-badge" data-tip="rmTooltip">i</span></div><div class="item-sub">Stay logged in automatically</div></div>
-    ${toggle('rememberToggle')}
-  </div>
-  <div id="rmTooltip">🔐 Skip the login screen and jump straight in next time</div>
-  <div class="sheet-item" data-action="logout" style="margin-top:8px;">
-    <div class="item-icon danger"><i class="fa-solid fa-right-from-bracket"></i></div>
-    <div class="item-body"><div class="item-title danger">Logout</div><div class="item-sub">Sign out of your account</div></div>
+  <div class="sheet-group">
+    <div class="sheet-item no-pointer">
+      <div class="item-icon ic-gray"><i class="fa-solid fa-user-shield"></i></div>
+      <div class="item-body"><div class="item-title">Remember Me <span class="info-badge" data-tip="rmTooltip">i</span></div><div class="item-sub">Stay signed in on this device</div></div>
+      ${toggle('rememberToggle')}
+    </div>
+    <div id="rmTooltip">🔐 Skip the login screen and jump straight in next time</div>
+    <div class="sheet-item" data-action="logout">
+      <div class="item-icon danger"><i class="fa-solid fa-right-from-bracket"></i></div>
+      <div class="item-body"><div class="item-title danger">Logout</div><div class="item-sub">Sign out of your account</div></div>
+    </div>
   </div>
 `)}
 
@@ -308,10 +317,12 @@ ${sheet('haptics', 'Haptic Feedback', 'sheet-back-settings', 'fa-chevron-left', 
 
 ${sheet('services', 'Additional Services', 'sheet-back-settings', 'fa-chevron-left', `
   ${hint('Connect extra services to your dashboard.')}
-  <div class="sheet-item" data-wx="open-weather">
-    <div class="item-icon"><i class="fa-solid fa-cloud-sun"></i></div>
-    <div class="item-body"><div class="item-title">Weather</div><div class="item-sub" data-ref="wxSvcSub">Not set up</div></div>
-    <i class="fa-solid fa-chevron-right item-chevron"></i>
+  <div class="sheet-group">
+    <div class="sheet-item" data-wx="open-weather">
+      <div class="item-icon ic-sky"><i class="fa-solid fa-cloud-sun"></i></div>
+      <div class="item-body"><div class="item-title">Weather</div><div class="item-sub" data-ref="wxSvcSub">Not set up</div></div>
+      <i class="fa-solid fa-chevron-right item-chevron"></i>
+    </div>
   </div>
 `)}
 
@@ -389,7 +400,7 @@ ${sheet('addToRoom', 'Add Device', 'sheet-close', 'fa-xmark', `
 ${sheet('removeScope', 'Remove Device', 'sheet-close', 'fa-xmark', `
   ${hint('Choose how many devices you\'d like to remove.')}
   <div class="sheet-item remove-scope-item" data-action="remove-current">
-    <div class="item-icon danger-soft"><i class="fa-solid fa-plug-circle-xmark"></i></div>
+    <div class="item-icon danger-soft"><i class="fa-solid fa-circle-xmark"></i></div>
     <div class="item-body"><div class="item-title" data-ref="removeCurrentLabel">Current Device</div><div class="item-sub">Remove only this device</div></div>
     <i class="fa-solid fa-chevron-right item-chevron"></i>
   </div>

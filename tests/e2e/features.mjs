@@ -47,7 +47,9 @@ for (const l of ['list', 'bento', 'compact', 'grid']) {
 
 step('Theme toggle from settings');
 const before = await page.evaluate(() => document.documentElement.dataset.theme);
-await page.click('.v-dashboard [data-action="nav-more"]'); await page.click('.v-dashboard [data-action="theme-toggle"]'); await sleep(400);
+await page.click('.v-dashboard [data-action="nav-more"]');
+await page.click(`.v-dashboard [data-action="theme-mode"][data-mode="${before === 'dark' ? 'light' : 'dark'}"]`); await sleep(400);
+await page.click('.v-dashboard [data-sheet="settings"] [data-action="sheet-close"]'); await sleep(350);   // the picker keeps the sheet open
 const after = await page.evaluate(() => document.documentElement.dataset.theme);
 ok(before !== after, `theme ${before} → ${after}`);
 ok(await page.evaluate(() => document.querySelector('meta[name=theme-color]').content) === (after === 'dark' ? '#000000' : '#F2F2F7'), 'browser theme-color meta follows the theme');
@@ -109,7 +111,7 @@ await page.waitForFunction(() => location.hash === '#/setup'); await sleep(450);
 ok(/AADA-[A-Z0-9]{8}/.test(await text('.v-wifi [data-ref="deviceCode"]')), 'device id generated');
 await page.fill('#wifi-ssid', 'HomeNet'); await page.fill('#wifi-password', 'hunter2');
 await page.click('.v-wifi [data-ref="submit"]');
-await page.waitForFunction(() => /Could not reach/.test(document.querySelector('.v-wifi [data-ref="status"]').textContent), null, { timeout: 6000 });
+await page.waitForFunction(() => /Could not reach/.test(document.querySelector('.v-wifi [data-ref="rsMsg"]').textContent), null, { timeout: 6000 });
 ok(await page.locator('.v-wifi [data-ref="submit"]:not([disabled])').count() === 1, 'unreachable device → error shown and button re-enabled');
 await page.click('.v-wifi [data-action="x"], .v-wifi [data-ref="back"]');
 await page.waitForSelector('.confirm-overlay.visible');

@@ -131,7 +131,7 @@ export function createDashboardView() {
 
     let title, sub;
     if (!connected && total === 0) { title = 'Connecting…'; sub = 'Reaching your smart home'; }
-    else if (total === 0) { title = 'No devices yet'; sub = 'Add your first plug to get started'; }
+    else if (total === 0) { title = 'No devices yet'; sub = 'Add your first device to get started'; }
     else if (online === 0) { title = 'Nothing reachable'; sub = `${plural(total, 'device')} offline — check power & Wi-Fi`; }
     else if (on === 0) { title = 'Everything is off'; sub = `${online} of ${plural(total, 'device')} online`; }
     else { title = `${plural(on, 'device')} on`; sub = `${online} of ${total} online${rooms ? ` · ${plural(rooms, 'room')}` : ''}`; }
@@ -551,7 +551,7 @@ export function createDashboardView() {
           ? `<span style="font-size:0.7rem;font-weight:700;color:var(--text-secondary);background:var(--surface-secondary);border:1px solid var(--border);border-radius:100px;padding:2px 8px;flex-shrink:0;">${escapeHtml(assigned.emoji || '')} ${escapeHtml(assigned.name)}</span>` : '';
       return `<div class="sheet-item" data-action="room-add-toggle" data-device-id="${escapeHtml(id)}"
         style="${selected ? 'background:rgba(10,132,255,0.1);border-color:rgba(10,132,255,0.35);' : ''}${here ? 'opacity:0.55;pointer-events:none;' : ''}">
-        <div class="item-icon" style="${onlineIconStyle(on)}"><i class="fa-solid fa-plug-circle-bolt"></i></div>
+        <div class="item-icon" style="${onlineIconStyle(on)}"><i class="fa-solid fa-microchip"></i></div>
         <div class="item-body"><div class="item-title" style="${selected ? 'color:var(--active-blue);' : ''}">${escapeHtml(roomsStore.nameOf(id))}</div>
           <div class="item-sub">${on ? escapeHtml(deviceState.onlineText(id)) : 'offline'}</div></div>
         ${badge}${tick(selected, 'var(--active-blue)')}</div>`;
@@ -577,7 +577,7 @@ export function createDashboardView() {
       const id = d.device_id, selected = st.removeSel.has(id);
       return `<div class="sheet-item" data-action="remove-toggle" data-device-id="${escapeHtml(id)}"
         style="${selected ? 'background:var(--danger-dim);border-color:rgba(255,69,58,0.35);' : ''}">
-        <div class="item-icon" style="${onlineIconStyle(isOnlineLike(id))}"><i class="fa-solid fa-plug-circle-bolt"></i></div>
+        <div class="item-icon" style="${onlineIconStyle(isOnlineLike(id))}"><i class="fa-solid fa-microchip"></i></div>
         <div class="item-body"><div class="item-title" style="${selected ? 'color:var(--danger);' : ''}">${escapeHtml(roomsStore.nameOf(id))}</div>
           <div class="item-sub">${escapeHtml(id)}</div></div>
         ${tick(selected, 'var(--danger)')}</div>`;

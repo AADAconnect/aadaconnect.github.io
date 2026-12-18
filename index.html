@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-blur="off">
+<html lang="en" data-theme="dark" data-tone="deep" data-blur="off">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -18,8 +18,14 @@
   <!-- Apply the saved theme before first paint (no dark→light flash on launch). -->
   <script>
     try {
-      var t = localStorage.getItem('appTheme') || localStorage.getItem('theme');
-      document.documentElement.setAttribute('data-theme', t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+      var m = localStorage.getItem('themeMode');
+      if (m !== 'light' && m !== 'mid' && m !== 'dark') {
+        var t = localStorage.getItem('appTheme') || localStorage.getItem('theme');
+        m = t ? (t === 'light' ? 'light' : (localStorage.getItem('themeTone') === 'deep' ? 'dark' : 'mid'))
+              : (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      }
+      document.documentElement.setAttribute('data-theme', m === 'dark' ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-tone', m === 'dark' ? 'deep' : m);
     } catch (e) {}
   </script>
 

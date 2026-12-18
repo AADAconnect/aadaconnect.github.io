@@ -70,8 +70,10 @@
   max-height: 72vh; overflow: hidden; display: flex; flex-direction: column;
 }
 .v-dashboard .sheet.show { transform: translateX(-50%) translateY(0); }
-.v-dashboard .sheet-handle-area { padding: 14px 20px 0; flex-shrink: 0; }
-.v-dashboard .sheet-handle { width: 36px; height: 4px; background: var(--surface-secondary); border-radius: 2px; margin: 0 auto 18px; }
+.v-dashboard .sheet-handle-area { padding: 12px 20px 0; flex-shrink: 0; touch-action: none; cursor: grab; }
+.v-dashboard .sheet.is-dragging .sheet-handle-area { cursor: grabbing; }
+.v-dashboard .sheet.is-dragging .sheet-handle { width: 52px; background: color-mix(in srgb, var(--text-secondary) 80%, transparent); }
+.v-dashboard .sheet-handle { width: 40px; height: 5px; background: color-mix(in srgb, var(--text-secondary) 55%, transparent); border-radius: 3px; margin: 0 auto 16px; transition: width .2s var(--ease-out), background-color .2s; }
 .v-dashboard .sheet-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
 .v-dashboard .sheet-back {
   width: 32px; height: 32px; border-radius: var(--radius-sm);
@@ -80,7 +82,7 @@
   cursor: pointer; color: var(--text-secondary); font-size: 0.75rem; flex-shrink: 0; transition: all 0.15s;
 }
 .v-dashboard .sheet-back:active { transform: scale(0.9); }
-.v-dashboard .sheet-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.2px; }
+.v-dashboard .sheet-title { font-size: 1.08rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
 .v-dashboard .sheet-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 20px; flex: 1; }
 .v-dashboard .sheet-scroll::-webkit-scrollbar { display: none; }
 .v-dashboard .sheet-cat {
@@ -116,18 +118,16 @@
 .v-dashboard .item-chevron { color: var(--text-secondary); font-size: 0.7rem; flex-shrink: 0; }
 
 /* Toggle switch */
-.v-dashboard .toggle { position: relative; width: 44px; height: 26px; flex-shrink: 0; }
+.v-dashboard .toggle { position: relative; width: 46px; height: 28px; flex-shrink: 0; }
 .v-dashboard .toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
-.v-dashboard .toggle-track {
-  position: absolute; inset: 0; background: var(--surface-secondary);
-  border-radius: 13px; cursor: pointer; transition: background 0.2s; border: 1px solid var(--border);
-}
+.v-dashboard .toggle-track { position: absolute; inset: 0; background: rgba(120, 120, 128, 0.3); border-radius: 14px; cursor: pointer; transition: background 0.25s; }
 .v-dashboard .toggle-thumb {
-  position: absolute; height: 20px; width: 20px; left: 2px; top: 2px;
-  background: var(--text-secondary); border-radius: 50%; transition: all 0.2s;
+  position: absolute; height: 24px; width: 24px; left: 2px; top: 2px; background: #fff; border-radius: 50%;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
-.v-dashboard .toggle input:checked + .toggle-track { background: rgba(48,209,88,0.2); border-color: rgba(48,209,88,0.4); }
-.v-dashboard .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(18px); background: var(--online); }
+.v-dashboard .toggle input:checked + .toggle-track { background: var(--online); }
+.v-dashboard .toggle input:checked + .toggle-track .toggle-thumb { transform: translateX(18px); background: #fff; }
+.v-dashboard .toggle input:focus-visible + .toggle-track { outline: 2px solid var(--active-blue); outline-offset: 2px; }
 
 /* Sort/Layout options */
 .v-dashboard .sort-opt {
@@ -265,44 +265,41 @@
 }
 
 /* ───────────────────────────────────────────────────────────────────────────
-   Dark mode · phones: "midnight" sheets that belong to the Aurora backdrop.
-   The aurora is cool (navy → electric blue → lavender), so the neutral iOS greys (#1C1C1E / #2C2C2E) looked pasted on.
-   · The tokens are re-declared on the sheet itself, so every row, input, toggle and chip inside inherits the new palette.
-   · Surfaces are deep navy ink with a faint blue light along the top edge; tiles/borders are tinted white, not grey.
-   · The scrim is navy and gets darker toward the bottom, so the pale lavender where the sheet rises no longer clashes.
-   Laptops and the light theme are untouched.
+   Sheet themes on phones — follow the backdrop's tone:
+   · Light            → light sheets (default tokens)
+   · Mid              → LIGHT sheets as well (the pale-bottomed aurora reads as a light screen)
+   · Dark (deep)      → "midnight" navy sheets
+   · Account popover  → midnight in every dark tone
+   The tokens are re-declared on the sheet itself, so every row, input, toggle and chip inside inherits them.
    ─────────────────────────────────────────────────────────────────────────── */
 @media (max-width: 1023.98px) {
-  [data-theme="dark"] .v-dashboard :is(.sheet, .profile-popover) {
-    --surface-sheet: #0E1428;
-    --surface-item: rgba(255, 255, 255, 0.05);
-    --surface-secondary: rgba(255, 255, 255, 0.085);
-    --border: rgba(165, 185, 255, 0.13);
-    --border-strong: rgba(165, 185, 255, 0.22);
-    --text-secondary: #9AA4C0;
-    --text-tertiary: rgba(185, 196, 235, 0.5);
+  [data-tone="mid"] .v-dashboard .profile-popover {
+    --bg: #000000; --surface: #1C1C1E; --text-primary: #FFFFFF;
+    --online: #30D158; --online-dim: rgba(48, 209, 88, 0.12); --offline: rgba(255, 255, 255, 0.28);
+    --danger: #FF453A; --danger-dim: rgba(255, 69, 58, 0.14); color-scheme: dark;
   }
-  [data-theme="dark"] .v-dashboard .sheet {
-    background:
-      radial-gradient(90% 90px at 50% 0, rgba(104, 140, 255, 0.2), transparent 70%),
-      linear-gradient(180deg, #131B36 0%, #0E1428 45%, #0B1022 100%);
+  [data-tone="mid"] .v-dashboard .sheet { border-color: rgba(0, 0, 0, 0.05); box-shadow: 0 -14px 44px rgba(8, 12, 30, 0.28); }
+
+  [data-tone="deep"] :is(.v-dashboard .sheet, .v-wifi .rs-sheet),
+  :is([data-theme="dark"], [data-tone="mid"]) .v-dashboard .profile-popover {
+    --surface-sheet: #0E1428; --surface-item: rgba(255, 255, 255, 0.05); --surface-secondary: rgba(255, 255, 255, 0.085);
+    --border: rgba(165, 185, 255, 0.13); --border-strong: rgba(165, 185, 255, 0.22);
+    --text-secondary: #9AA4C0; --text-tertiary: rgba(185, 196, 235, 0.5);
+  }
+  [data-tone="deep"] :is(.v-dashboard .sheet, .v-wifi .rs-sheet) {
+    background: radial-gradient(90% 90px at 50% 0, rgba(104, 140, 255, 0.2), transparent 70%), linear-gradient(180deg, #131B36 0%, #0E1428 45%, #0B1022 100%);
     border-color: rgba(165, 185, 255, 0.16);
     box-shadow: 0 -18px 48px rgba(2, 5, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
-  [data-theme="dark"] .v-dashboard .sheet-handle { background: rgba(255, 255, 255, 0.22); }
-  [data-theme="dark"] .v-dashboard .item-icon:not(.danger) {
-    background: rgba(120, 150, 255, 0.13); border-color: rgba(140, 165, 255, 0.18); color: #A9BBFF;
-  }
-  [data-theme="dark"] .v-dashboard .profile-popover {
-    background: linear-gradient(180deg, #131B36, #0E1428);
-    border-color: rgba(165, 185, 255, 0.16);
+  :is([data-theme="dark"], [data-tone="mid"]) .v-dashboard .profile-popover {
+    background: linear-gradient(180deg, #131B36, #0E1428); border-color: rgba(165, 185, 255, 0.16);
     box-shadow: 0 18px 44px rgba(2, 5, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   }
-  [data-theme="dark"] .v-dashboard :is(.overlay, .profile-overlay) {
-    background: linear-gradient(180deg, rgba(5, 8, 22, 0.42) 0%, rgba(5, 8, 22, 0.68) 100%);
-  }
-  /* weather sheets: the active segment should be lighter than its track, not darker */
-  [data-theme="dark"] .v-dashboard .wx-seg button.on { background: rgba(120, 150, 255, 0.24); color: #fff; box-shadow: none; }
+  /* scrims: navy for the popover and for Dark; a lighter dim behind the white Mid sheets */
+  :is([data-theme="dark"], [data-tone="mid"]) .v-dashboard .profile-overlay,
+  [data-tone="deep"] .v-dashboard .overlay { background: linear-gradient(180deg, rgba(5, 8, 22, 0.42) 0%, rgba(5, 8, 22, 0.68) 100%); }
+  [data-tone="mid"] .v-dashboard .overlay { background: linear-gradient(180deg, rgba(8, 12, 30, 0.28) 0%, rgba(8, 12, 30, 0.44) 100%); }
+  [data-tone="deep"] .v-dashboard .wx-seg button.on { background: rgba(120, 150, 255, 0.24); color: #fff; box-shadow: none; }
 }
 
 /* ── Theme picker: three live-preview tiles (Light · Mid · Dark) ── */
@@ -320,3 +317,37 @@
 .v-dashboard .theme-tile.on .tt-prev { border-color: var(--active-blue); }
 .v-dashboard .tt-name { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); transition: color .2s; }
 .v-dashboard .theme-tile.on .tt-name { color: var(--text-primary); }
+
+/* ═══════════════ Premium grouped lists (Settings & Services) ═══════════════
+   One soft container per category instead of one box per row; hairline dividers that start at the text;
+   colour-coded glyph badges; quiet type. Rows keep their data-action hooks, only the skin changed. */
+.v-dashboard .sheet-cat { margin: 24px 6px 9px; font-size: 0.7rem; font-weight: 700; letter-spacing: 1.3px; color: var(--text-secondary); opacity: 0.9; }
+.v-dashboard .sheet-cat:first-child { margin-top: 2px; }
+.v-dashboard .sheet-group { background: var(--surface-item); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; }
+.v-dashboard .sheet-group > .sheet-item,
+.v-dashboard .sheet-group > .theme-block { position: relative; margin: 0; padding: 12px 16px; min-height: 60px; background: transparent; border: 0; border-radius: 0; }
+.v-dashboard .sheet-group > .sheet-item:active { transform: none; background: var(--surface-secondary); }
+.v-dashboard .sheet-group > .sheet-item.no-pointer:active { background: transparent; }
+.v-dashboard .sheet-group > * + *::before { content: ''; position: absolute; top: 0; left: 62px; right: 0; height: 1px; background: var(--border); }
+.v-dashboard .sheet-group .theme-head { padding: 0 0 12px; }
+.v-dashboard .sheet-group .theme-tiles { padding: 0; }
+.v-dashboard .sheet-group > .theme-block { padding-bottom: 14px; }
+.v-dashboard .sheet-group .item-icon {
+  width: 34px; height: 34px; border: 0; border-radius: 10px; font-size: 0.85rem; color: #fff;
+  background: var(--ic, linear-gradient(135deg, #A0A6B3, #6F7585));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(0, 0, 0, 0.14);
+}
+.v-dashboard .sheet-group .item-icon.danger { --ic: linear-gradient(135deg, #FF7C8C, #F0344F); background: var(--ic); color: #fff; }
+.v-dashboard .sheet-group .item-title { font-size: 0.93rem; font-weight: 600; letter-spacing: -0.1px; margin-bottom: 1px; }
+.v-dashboard .sheet-group .item-sub { font-size: 0.75rem; line-height: 1.35; }
+.v-dashboard .sheet-group .item-chevron { opacity: 0.5; font-size: 0.72rem; }
+.ic-blue   { --ic: linear-gradient(135deg, #5AAEFF, #0A6CFF); }
+.ic-sky    { --ic: linear-gradient(135deg, #6FD3FF, #1F8EFF); }
+.ic-orange { --ic: linear-gradient(135deg, #FFB84D, #FF8A00); }
+.ic-green  { --ic: linear-gradient(135deg, #67DE82, #2BB74D); }
+.ic-teal   { --ic: linear-gradient(135deg, #52D6CC, #1B9FB8); }
+.ic-indigo { --ic: linear-gradient(135deg, #8E94FF, #5057E6); }
+.ic-purple { --ic: linear-gradient(135deg, #C095FF, #8657F2); }
+.ic-pink   { --ic: linear-gradient(135deg, #FF86B4, #F0407F); }
+.ic-gray   { --ic: linear-gradient(135deg, #A4AAB7, #6F7585); }
+.v-dashboard .sheet-group #qcTooltip, .v-dashboard .sheet-group #rmTooltip { margin: 0; border-radius: 0; }

@@ -28,6 +28,8 @@ export const KEYS = Object.freeze({
   rooms: 'aada_rooms',
   roomsSeeded: 'aada_rooms_seeded',
   themeTone: 'themeTone',
+  themeMode: 'themeMode',
+  themeLastLight: 'themeLastLight',
   deviceRooms: 'aada_device_rooms',
   deviceNames: 'aada_device_names',
   layout: 'deviceLayout',

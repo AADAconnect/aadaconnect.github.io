@@ -36,11 +36,18 @@ transform + opacity only. It should read as a product, not a demo.
   drawn as the scroller's own `background-attachment: local` background (`css/views/dashboard/aurora.css`, no stacking context, so popovers still sit above the scrim), so it scrolls away with the content and needs no
   `backdrop-filter` — cards are translucent white instead. The OS status bar (`theme-color`) follows the gradient colour under it while scrolling
   (`js/core/aurora.js` mirrors the CSS stops; keep them in sync), and the bottom nav + its fade adopt the backdrop's pale bottom colour.
-* **Themes (Settings → Theme): Light · Mid · Dark.** `data-theme` stays `light|dark` (so every existing dark rule keeps working); a second
-  attribute `data-tone` = `light|mid|deep` picks the backdrop. *Mid* is the original dark look (pale-bottomed aurora), *Dark* (`deep`) fades the
-  pale area to true black with eased stops and dark-glass cards. The aurora is shared by Home, Rooms and Add-device (never inside a room);
-  palettes live in `aurora.css` and, for the status bar, `js/core/aurora.js` — keep both in sync. Scrolling cards/chips/tiles carry no outer
-  shadow (overflow clips shadows into visible boxes).
+* **Themes (Settings → Theme): Light · Mid · Dark** (`js/core/theme.js`). `data-theme` stays `light|dark` (every theme rule keys on it) and
+  `data-tone` = `light|mid|deep` picks the aurora backdrop. **Mid = the Light UI everywhere** (room view, controller, sheets, docks) with the
+  dark-blue → pale aurora behind Home / Rooms / Add-device; the account popover stays dark. **Dark** = the Dark UI with a black aurora.
+  Saved legacy dark users become Mid, legacy "deep" users become Dark (see `storedMode()` and the early script in `index.html`).
+  The aurora is shared by Home, Rooms and Add-device (never inside a room); palettes live in `aurora.css` and, for the status bar,
+  `js/core/aurora.js` — keep both in sync. Scrolling cards/chips/tiles carry no outer shadow (overflow clips shadows into boxes).
+* **Sheets:** handles work (`js/ui/sheets.js`) — drag the handle/header up for full screen, down to collapse, further down to dismiss, tap to toggle.
+  Sheet skin: Light and Mid use the light sheets (Mid is the Light UI), **Dark → midnight navy**; the account popover is midnight in Mid and Dark.
+  Settings uses grouped lists (`.sheet-group`) with colour-coded icon badges (`.ic-*`). Add-device shows sending / success / error in a bottom
+  result sheet (`.rs-sheet` in `wifi.css`) with Close / Try again.
+* **Add-device Back guard:** the phone's Back button/gesture on the Add-device screen asks "Cancel Setup?" (a navigation layer, see
+  `wifi/index.js`); it is removed once setup finishes. Its dock follows the same light/Mid/Dark treatment as the dashboard's.
 * **Weather (Settings → Additional Services → Weather):** pick a free, key-less provider (Open-Meteo · wttr.in · MET Norway; adapters in
   `js/core/weather-providers.js` all return one normalised shape), then add any number of locations (city search, coordinates or "use my location",
   each with an optional label). State/cache/refresh live in `js/core/weather-service.js`; UI in `js/views/dashboard/weather-ui.js` + `weather.css`.

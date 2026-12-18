@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 const root = join(fileURLToPath(import.meta.url), '..', '..');
 const SHELL_DIRS = ['css', 'js', 'vendor'];
 const SHELL_FILES = ['index.html', 'manifest.webmanifest'];
-const SHELL_ASSETS = [];                       // add icon paths here if you want them guaranteed offline-from-install
+const SHELL_ASSETS = ['assets/dashboard_alert.png'];   // first-run illustration: guaranteed offline from install (other images cache as they are seen)
 
 const walk = (dir) => readdirSync(dir).flatMap((name) => {
   const p = join(dir, name);

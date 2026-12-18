@@ -242,3 +242,57 @@
   .v-wifi .app { max-width: 640px; margin: 0 auto; padding-bottom: 56px; }
   .v-wifi .bottom-nav-wrap { display: none; }
 }
+
+/* ── Result sheet (sending · success · error) ── */
+.v-wifi .rs-scrim {
+  position: fixed; inset: 0; z-index: 900; opacity: 0; visibility: hidden;
+  background: linear-gradient(180deg, rgba(5, 8, 22, 0.34), rgba(5, 8, 22, 0.6));
+  transition: opacity 0.25s ease-out, visibility 0s linear 0.25s;
+}
+.v-wifi .rs-scrim.show { opacity: 1; visibility: visible; transition: opacity 0.25s ease-out, visibility 0s; }
+.v-wifi .rs-sheet {
+  position: fixed; left: 50%; bottom: 0; z-index: 910; width: 100%; max-width: 430px; text-align: center;
+  padding: 12px 24px calc(26px + env(safe-area-inset-bottom, 0px));
+  background: var(--surface-sheet); border-radius: 28px 28px 0 0; box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.24);
+  transform: translate(-50%, 105%); visibility: hidden;
+  transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.46s;
+}
+.v-wifi .rs-sheet.show { transform: translate(-50%, 0); visibility: visible; transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+.v-wifi .rs-handle { width: 40px; height: 5px; margin: 0 auto 22px; border-radius: 3px; background: color-mix(in srgb, var(--text-secondary) 45%, transparent); }
+.v-wifi .rs-icon { width: 88px; height: 88px; margin: 0 auto 14px; display: grid; place-items: center; color: var(--text-secondary); }
+.v-wifi .rs-icon svg { width: 100%; height: 100%; overflow: visible; animation: rsPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.v-wifi .rs-title { margin: 0; font-size: 1.28rem; font-weight: 700; letter-spacing: -0.3px; color: var(--text-primary); }
+.v-wifi .rs-msg { margin: 8px auto 0; max-width: 310px; font-size: 0.86rem; line-height: 1.5; color: var(--text-secondary); }
+.v-wifi .rs-actions { display: flex; gap: 10px; margin-top: 24px; }
+.v-wifi .rs-btn {
+  flex: 1; height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 0; border-radius: 26px; cursor: pointer;
+  font-family: inherit; font-size: 0.97rem; font-weight: 600; transition: transform 0.15s var(--ease-out), opacity 0.2s;
+}
+.v-wifi .rs-btn:active:not(:disabled) { transform: scale(0.97); }
+.v-wifi .rs-btn.primary { background: var(--text-primary); color: var(--bg); }
+.v-wifi .rs-btn.secondary { background: var(--surface-secondary); color: var(--text-primary); }
+.v-wifi .rs-btn:disabled { cursor: default; opacity: 0.92; }
+.v-wifi .rs-spin { width: 16px; height: 16px; border-radius: 50%; border: 2.2px solid currentColor; border-right-color: transparent; animation: rsSpin 0.7s linear infinite; }
+
+.v-wifi .rs-plane { animation: rsFly 2s ease-in-out infinite; transform-origin: 40px 36px; }
+.v-wifi .rs-lines { animation: rsLines 1s ease-in-out infinite alternate; }
+.v-wifi .rs-seal { fill: color-mix(in srgb, var(--online) 26%, transparent); }
+.v-wifi .rs-check { stroke: var(--online); stroke-dasharray: 44; stroke-dashoffset: 44; animation: rsDraw 0.45s 0.28s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.v-wifi .rs-sheet[data-state="success"] .rs-icon svg { animation-name: rsPopTurn; }
+.v-wifi .rs-sheet[data-state="error"] .rs-icon svg { animation: rsPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both, rsShake 0.5s 0.45s ease-in-out; }
+
+@keyframes rsPop { from { transform: scale(0.45); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rsPopTurn { from { transform: scale(0.4) rotate(-24deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rsDraw { to { stroke-dashoffset: 0; } }
+@keyframes rsSpin { to { transform: rotate(360deg); } }
+@keyframes rsFly { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 50% { transform: translate(5px, -6px) rotate(-5deg); } }
+@keyframes rsLines { from { transform: translateX(0); opacity: 0.2; } to { transform: translateX(-5px); opacity: 0.55; } }
+@keyframes rsShake { 0%, 100% { transform: none; } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .v-wifi .rs-sheet *, .v-wifi .rs-icon svg { animation: none !important; } .v-wifi .rs-check { stroke-dashoffset: 0; } }
+
+/* Laptop: a centred dialog instead of a bottom sheet */
+@media (min-width: 1024px) {
+  .v-wifi .rs-sheet { bottom: auto; top: 50%; max-width: 420px; border-radius: 28px; padding-bottom: 28px; opacity: 0; transform: translate(-50%, -46%) scale(0.96); transition: transform 0.3s var(--ease-out), opacity 0.25s, visibility 0s linear 0.3s; }
+  .v-wifi .rs-sheet.show { opacity: 1; transform: translate(-50%, -50%); transition: transform 0.3s var(--ease-out), opacity 0.25s, visibility 0s; }
+  .v-wifi .rs-handle { display: none; }
+}
